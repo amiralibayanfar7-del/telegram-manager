@@ -102,6 +102,7 @@ def main(page: ft.Page) -> None:
         page.snack_bar.open = True
         page.update()
 
+    # Dialogs
     def open_add_channel_dialog(_e=None) -> None:
         title_tf = ft.TextField(label=t(lang(), "channel_title"), autofocus=True)
         link_tf = ft.TextField(label=t(lang(), "channel_link"))
@@ -127,7 +128,7 @@ def main(page: ft.Page) -> None:
             content=ft.Column([title_tf, link_tf, cat_dd, notes_tf], tight=True, width=380),
             actions=[
                 ft.TextButton(t(lang(), "cancel"), on_click=lambda _: page.pop_dialog()),
-                ft.ElevatedButton(t(lang(), "save"), on_click=on_save),
+                ft.Button(t(lang(), "save"), on_click=on_save),
             ],
         )
         page.show_dialog(dlg)
@@ -149,11 +150,12 @@ def main(page: ft.Page) -> None:
             content=ft.Column([name_tf, emoji_tf], tight=True, width=340),
             actions=[
                 ft.TextButton(t(lang(), "cancel"), on_click=lambda _: page.pop_dialog()),
-                ft.ElevatedButton(t(lang(), "save"), on_click=on_save),
+                ft.Button(t(lang(), "save"), on_click=on_save),
             ],
         )
         page.show_dialog(dlg)
 
+    # Views
     def build_channels_view() -> ft.Control:
         cat_map = {c["id"]: c for c in store.data["categories"]}
 
@@ -188,7 +190,7 @@ def main(page: ft.Page) -> None:
         top_actions = ft.Row(
             [
                 search_box,
-                ft.ElevatedButton(
+                ft.Button(
                     t(lang(), "add_channel"),
                     icon=ft.Icons.ADD_CIRCLE_OUTLINE,
                     on_click=open_add_channel_dialog,
@@ -203,6 +205,7 @@ def main(page: ft.Page) -> None:
             spacing=8,
         )
 
+        # Filter & sort (pinned first)
         q = state["search"].strip().lower()
         filtered = []
         for ch in store.data["channels"]:
@@ -272,7 +275,7 @@ def main(page: ft.Page) -> None:
                         ft.Text(ch.get("notes", ""), size=12, color=text_secondary()) if ch.get("notes") else ft.Container(),
                         ft.Row(
                             [
-                                ft.ElevatedButton(
+                                ft.Button(
                                     t(lang(), "open_tg"),
                                     icon=ft.Icons.OPEN_IN_NEW,
                                     on_click=lambda _e, lnk=ch["link"]: launch_telegram_link(lnk),
@@ -390,9 +393,9 @@ def main(page: ft.Page) -> None:
 
         quick_row = ft.Row(
             [
-                ft.ActionChip(label=ft.Text(t(lang(), "ai_quick_categorize")), on_click=lambda _e: send_ai(t(lang(), "ai_quick_categorize"))),
-                ft.ActionChip(label=ft.Text(t(lang(), "ai_quick_stats")), on_click=lambda _e: send_ai(t(lang(), "ai_quick_stats"))),
-                ft.ActionChip(label=ft.Text(t(lang(), "ai_quick_suggest")), on_click=lambda _e: send_ai(t(lang(), "ai_quick_suggest"))),
+                ft.Chip(label=ft.Text(t(lang(), "ai_quick_categorize")), on_click=lambda _e: send_ai(t(lang(), "ai_quick_categorize"))),
+                ft.Chip(label=ft.Text(t(lang(), "ai_quick_stats")), on_click=lambda _e: send_ai(t(lang(), "ai_quick_stats"))),
+                ft.Chip(label=ft.Text(t(lang(), "ai_quick_suggest")), on_click=lambda _e: send_ai(t(lang(), "ai_quick_suggest"))),
             ],
             wrap=True,
             spacing=6,
@@ -413,7 +416,7 @@ def main(page: ft.Page) -> None:
                 ft.Row(
                     [
                         prompt_tf,
-                        ft.ElevatedButton(
+                        ft.Button(
                             t(lang(), "ai_send"),
                             icon=ft.Icons.SEND_ROUNDED,
                             disabled=state["ai_busy"],
@@ -549,7 +552,7 @@ def main(page: ft.Page) -> None:
                             bot_token_tf,
                             ft.Row(
                                 [
-                                    ft.ElevatedButton(t(lang(), "save"), icon=ft.Icons.SAVE, on_click=save_providers),
+                                    ft.Button(t(lang(), "save"), icon=ft.Icons.SAVE, on_click=save_providers),
                                     ft.OutlinedButton(t(lang(), "test_bot"), icon=ft.Icons.SMART_TOY_OUTLINED, on_click=test_bot),
                                 ],
                                 spacing=8,
@@ -569,7 +572,7 @@ def main(page: ft.Page) -> None:
                             ft.Text(backup_path, size=11.5, color=text_secondary()),
                             ft.Row(
                                 [
-                                    ft.ElevatedButton(t(lang(), "export_btn"), icon=ft.Icons.UPLOAD_FILE, on_click=do_export),
+                                    ft.Button(t(lang(), "export_btn"), icon=ft.Icons.UPLOAD_FILE, on_click=do_export),
                                     ft.OutlinedButton(t(lang(), "import_btn"), icon=ft.Icons.DOWNLOAD_FOR_OFFLINE_OUTLINED, on_click=do_import),
                                 ],
                                 spacing=8,
