@@ -238,7 +238,7 @@ def main(page: ft.Page) -> None:
 
             card = ft.Container(
                 bgcolor=card_bg(),
-                border=ft.border.all(1, border_col()),
+                border=ft.Border.all(1, border_col()),
                 border_radius=16,
                 padding=14,
                 content=ft.Column(
@@ -348,7 +348,7 @@ def main(page: ft.Page) -> None:
                     [
                         ft.Container(
                             bgcolor=(ft.Colors.INDIGO_600 if is_user else card_bg()),
-                            border=ft.border.all(1, border_col()),
+                            border=ft.Border.all(1, border_col()),
                             border_radius=14,
                             padding=12,
                             expand=True,
@@ -408,7 +408,7 @@ def main(page: ft.Page) -> None:
                 ft.Container(
                     expand=True,
                     bgcolor=card_bg(),
-                    border=ft.border.all(1, border_col()),
+                    border=ft.Border.all(1, border_col()),
                     border_radius=16,
                     padding=12,
                     content=ft.ListView(controls=bubbles, spacing=10, auto_scroll=True, expand=True),
@@ -502,7 +502,7 @@ def main(page: ft.Page) -> None:
             controls=[
                 ft.Container(
                     bgcolor=card_bg(),
-                    border=ft.border.all(1, border_col()),
+                    border=ft.Border.all(1, border_col()),
                     border_radius=14,
                     padding=12,
                     content=ft.Row(
@@ -515,14 +515,14 @@ def main(page: ft.Page) -> None:
                 ),
                 ft.Container(
                     bgcolor=card_bg(),
-                    border=ft.border.all(1, border_col()),
+                    border=ft.Border.all(1, border_col()),
                     border_radius=14,
                     padding=14,
                     content=ft.Column(
                         [
                             ft.Text(t(lang(), "appearance"), size=15, weight=ft.FontWeight.BOLD, color=text_primary()),
                             ft.Switch(label=t(lang(), "dark_mode"), value=is_dark(), on_change=toggle_dark),
-                            ft.Dropdown(label=t(lang(), "bg_style"), options=bg_options, value=bg_key(), on_change=change_bg),
+                            ft.Dropdown(label=t(lang(), "bg_style"), options=bg_options, value=bg_key(), on_select=change_bg),
                             ft.Dropdown(
                                 label=t(lang(), "language"),
                                 options=[
@@ -530,7 +530,7 @@ def main(page: ft.Page) -> None:
                                     ft.dropdown.Option(key="en", text="English"),
                                 ],
                                 value=lang(),
-                                on_change=change_lang,
+                                on_select=change_lang,
                             ),
                         ],
                         spacing=10,
@@ -538,7 +538,7 @@ def main(page: ft.Page) -> None:
                 ),
                 ft.Container(
                     bgcolor=card_bg(),
-                    border=ft.border.all(1, border_col()),
+                    border=ft.Border.all(1, border_col()),
                     border_radius=14,
                     padding=14,
                     content=ft.Column(
@@ -563,7 +563,7 @@ def main(page: ft.Page) -> None:
                 ),
                 ft.Container(
                     bgcolor=card_bg(),
-                    border=ft.border.all(1, border_col()),
+                    border=ft.Border.all(1, border_col()),
                     border_radius=14,
                     padding=14,
                     content=ft.Column(
@@ -640,7 +640,7 @@ def main(page: ft.Page) -> None:
                 end=ft.Alignment.BOTTOM_RIGHT,
                 colors=colors,
             ),
-            padding=ft.padding.only(left=16, right=16, top=14, bottom=0),
+            padding=ft.Padding.only(left=16, right=16, top=14, bottom=0),
             content=ft.Column([header, ft.Container(content=body, expand=True), nav], spacing=12, expand=True),
         )
 
