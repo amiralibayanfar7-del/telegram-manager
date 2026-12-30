@@ -1,0 +1,19 @@
+[project]
+name = "telegram-manager"
+version = "1.0.0"
+description = "مدیریت تلگرام - دسته‌بندی نامحدود کانال‌ها با هسته Rust و ایجنت هوش مصنوعی"
+requires-python = ">=3.11"
+dependencies = [
+    "flet>=1.1.0",
+    "requests>=2.31.0",
+    "cryptography>=42.0.0",
+]
+
+[tool.flet]
+org = "com.win11farsi"
+product = "مدیریت تلگرام"
+company = "TelegramManager"
+copyright = "Copyright (C) 2026"
+
+[tool.flet.app]
+path = "app"
