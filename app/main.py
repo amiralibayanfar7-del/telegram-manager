@@ -98,9 +98,7 @@ def main(page: ft.Page) -> None:
             open_in_telegram(link)
 
     def show_snack(msg: str) -> None:
-        page.snack_bar = ft.SnackBar(content=ft.Text(msg, rtl=(lang() == "fa")))
-        page.snack_bar.open = True
-        page.update()
+        page.show_dialog(ft.SnackBar(content=ft.Text(msg, rtl=(lang() == "fa"))))
 
     # Dialogs
     def open_add_channel_dialog(_e=None) -> None:
@@ -438,22 +436,68 @@ def main(page: ft.Page) -> None:
         model_tf = ft.TextField(label=t(lang(), "model_name"), value=store.data["settings"].get("ai_model", "gpt-4o-mini"))
 
         bot_token_tf = ft.TextField(label=t(lang(), "bot_token"), value=store.get_bot_token(), password=True, can_reveal_password=True)
+        status_txt = ft.Text("", size=12.5, color=text_secondary(), selectable=True)
+
+        def set_status(msg: str, ok: bool = True) -> None:
+            status_txt.value = msg
+            status_txt.color = ft.Colors.GREEN_400 if ok else ft.Colors.RED_300
+            show_snack(msg)
+            page.update()
 
         def save_providers(_e):
             store.data["settings"]["ai_base_url"] = (base_url_tf.value or "").strip()
             store.data["settings"]["ai_model"] = (model_tf.value or "").strip()
             store.set_ai_api_key(api_key_tf.value or "")
             store.set_bot_token(bot_token_tf.value or "")
-            show_snack(t(lang(), "saved_ok"))
+            set_status(f"✅ {t(lang(), 'saved_ok')}", ok=True)
 
         def test_bot(_e):
             tok = (bot_token_tf.value or "").strip()
-            res = TelegramBotClient(tok).get_me()
-            if res.get("ok"):
-                uname = res["result"].get("username", "")
-                show_snack(f"✅ متصل شد / Connected: @{uname}")
-            else:
-                show_snack(f"❌ خطا / Error: {res.get('description', 'Failed')}")
+            if not tok:
+                set_status("❌ توکن ربات خالی است / Bot token is empty.", ok=False)
+                return
+            status_txt.value = "⏳ در حال تست ربات... / Testing bot..."
+            status_txt.color = text_secondary()
+            page.update()
+
+            def worker():
+                res = TelegramBotClient(tok).get_me()
+                if res.get("ok"):
+                    uname = res["result"].get("username", "")
+                    set_status(f"✅ ربات متصل شد / Connected: @{uname}", ok=True)
+                else:
+                    set_status(f"❌ خطا / Error: {res.get('description', 'Failed')}", ok=False)
+
+            threading.Thread(target=worker, daemon=True).start()
+
+        def test_ai(_e):
+            import requests as _req
+            burl = (base_url_tf.value or "").strip().rstrip("/")
+            key = (api_key_tf.value or "").strip()
+            mdl = (model_tf.value or "").strip()
+            if not burl or not key or not mdl:
+                set_status("❌ Base URL، API Key و نام مدل را کامل وارد کنید.", ok=False)
+                return
+            status_txt.value = "⏳ در حال تست هوش مصنوعی... / Testing AI..."
+            status_txt.color = text_secondary()
+            page.update()
+
+            def worker():
+                try:
+                    r = _req.post(
+                        f"{burl}/chat/completions",
+                        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                        json={"model": mdl, "messages": [{"role": "user", "content": "Reply with OK"}], "max_tokens": 10},
+                        timeout=20,
+                    )
+                    if r.status_code < 400:
+                        set_status(f"✅ هوش مصنوعی متصل شد ({mdl})", ok=True)
+                    else:
+                        set_status(f"❌ خطا ({r.status_code}): {r.text[:220]}", ok=False)
+                except Exception as ex:
+                    set_status(f"❌ خطای اتصال: {ex}", ok=False)
+
+            threading.Thread(target=worker, daemon=True).start()
 
         def toggle_dark(e):
             store.data["settings"]["dark_mode"] = e.control.value
@@ -553,10 +597,13 @@ def main(page: ft.Page) -> None:
                             ft.Row(
                                 [
                                     ft.Button(t(lang(), "save"), icon=ft.Icons.SAVE, on_click=save_providers),
+                                    ft.OutlinedButton("تست هوش مصنوعی" if lang() == "fa" else "Test AI", icon=ft.Icons.AUTO_AWESOME, on_click=test_ai),
                                     ft.OutlinedButton(t(lang(), "test_bot"), icon=ft.Icons.SMART_TOY_OUTLINED, on_click=test_bot),
                                 ],
+                                wrap=True,
                                 spacing=8,
                             ),
+                            status_txt,
                         ],
                         spacing=10,
                     ),
