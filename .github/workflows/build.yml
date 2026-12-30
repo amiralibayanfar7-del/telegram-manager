@@ -32,7 +32,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path assets | Out-Null
           Copy-Item rust_core\target\release\tg_core.dll assets\tg_core.dll -Force
-          pip install -r requirements.txt pyinstaller pillow
+          pip install -r requirements.txt flet-desktop pyinstaller pillow
           python scripts\ensure_assets.py
 
       - name: Run Python unit tests
@@ -41,7 +41,7 @@ jobs:
       - name: Build Windows EXE
         shell: pwsh
         run: |
-          pyinstaller --noconfirm --onefile --windowed --name "TelegramManager" --icon "assets\icon.ico" --add-data "assets;assets" --add-data "app;app" app\main.py
+          pyinstaller --noconfirm --onefile --windowed --name "TelegramManager" --icon "assets\icon.ico" --add-data "assets;assets" --add-data "app;app" --collect-all flet_desktop --collect-all flet app\main.py
 
       - uses: actions/upload-artifact@v4
         with:
