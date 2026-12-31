@@ -119,7 +119,6 @@ def main(page: ft.Page) -> None:
             store.add_channel(title_tf.value, link_tf.value, cat_dd.value or "", notes_tf.value or "")
             page.pop_dialog()
             render()
-            show_snack(t(lang(), "saved_ok"))
 
         dlg = ft.AlertDialog(
             title=ft.Text(t(lang(), "add_channel")),
@@ -141,7 +140,6 @@ def main(page: ft.Page) -> None:
             store.add_category(name_tf.value, emoji_tf.value or "📁")
             page.pop_dialog()
             render()
-            show_snack(t(lang(), "saved_ok"))
 
         dlg = ft.AlertDialog(
             title=ft.Text(t(lang(), "add_category")),
@@ -199,7 +197,6 @@ def main(page: ft.Page) -> None:
                     on_click=open_add_category_dialog,
                 ),
             ],
-            wrap=True,
             spacing=8,
         )
 
