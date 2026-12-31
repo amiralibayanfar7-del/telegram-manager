@@ -1,6 +1,6 @@
+import asyncio
 import os
 import sys
-import threading
 import flet as ft
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -377,15 +377,19 @@ def main(page: ft.Page) -> None:
             state["ai_busy"] = True
             render()
 
-            def worker():
-                reply, logs = AiAgentService.run_command(store, txt)
-                if logs:
-                    reply = reply + "\n\n✅ " + "\n✅ ".join(logs)
-                state["chat_history"].append(("ai", reply))
-                state["ai_busy"] = False
-                render()
+            async def worker():
+                try:
+                    reply, logs = await asyncio.to_thread(AiAgentService.run_command, store, txt)
+                    if logs:
+                        reply = reply + "\n\n✅ " + "\n✅ ".join(logs)
+                    state["chat_history"].append(("ai", reply))
+                except Exception as ex:
+                    state["chat_history"].append(("ai", f"❌ خطا / Error: {ex}"))
+                finally:
+                    state["ai_busy"] = False
+                    render()
 
-            threading.Thread(target=worker, daemon=True).start()
+            page.run_task(worker)
 
         prompt_tf.on_submit = lambda _e: send_ai()
 
@@ -460,15 +464,18 @@ def main(page: ft.Page) -> None:
             status_txt.color = text_secondary()
             page.update()
 
-            def worker():
-                res = TelegramBotClient(tok).get_me()
-                if res.get("ok"):
-                    uname = res["result"].get("username", "")
-                    set_status(f"✅ ربات متصل شد / Connected: @{uname}", ok=True)
-                else:
-                    set_status(f"❌ خطا / Error: {res.get('description', 'Failed')}", ok=False)
+            async def worker():
+                try:
+                    res = await asyncio.to_thread(TelegramBotClient(tok).get_me)
+                    if res.get("ok"):
+                        uname = res["result"].get("username", "")
+                        set_status(f"✅ ربات متصل شد / Connected: @{uname}", ok=True)
+                    else:
+                        set_status(f"❌ خطا / Error: {res.get('description', 'Failed')}", ok=False)
+                except Exception as ex:
+                    set_status(f"❌ خطا / Error: {ex}", ok=False)
 
-            threading.Thread(target=worker, daemon=True).start()
+            page.run_task(worker)
 
         def test_ai(_e):
             import requests as _req
@@ -482,13 +489,15 @@ def main(page: ft.Page) -> None:
             status_txt.color = text_secondary()
             page.update()
 
-            def worker():
+            async def worker():
                 try:
-                    r = _req.post(
-                        f"{burl}/chat/completions",
-                        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-                        json={"model": mdl, "messages": [{"role": "user", "content": "Reply with OK"}], "max_tokens": 10},
-                        timeout=20,
+                    r = await asyncio.to_thread(
+                        lambda: _req.post(
+                            f"{burl}/chat/completions",
+                            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                            json={"model": mdl, "messages": [{"role": "user", "content": "Reply with OK"}], "max_tokens": 10},
+                            timeout=20,
+                        )
                     )
                     if r.status_code < 400:
                         set_status(f"✅ هوش مصنوعی متصل شد ({mdl})", ok=True)
@@ -497,7 +506,7 @@ def main(page: ft.Page) -> None:
                 except Exception as ex:
                     set_status(f"❌ خطای اتصال: {ex}", ok=False)
 
-            threading.Thread(target=worker, daemon=True).start()
+            page.run_task(worker)
 
         def toggle_dark(e):
             store.data["settings"]["dark_mode"] = e.control.value
